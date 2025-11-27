@@ -1,5 +1,5 @@
 from django.contrib import admin
-from django.urls import path
+from django.urls import include, path
 from drf_spectacular.views import (SpectacularAPIView, SpectacularRedocView,
                                    SpectacularSwaggerView)
 
@@ -10,7 +10,8 @@ urlpatterns = [
     # API endpoints
     path("api/", HomeView.as_view(), name="api-home"),
     path("api/health/", HealthCheckView.as_view(), name="health-check"),
-    path("api/messages/", ExampleMessageView.as_view(), name="messages"),
+    path("", ExampleMessageView.as_view(), name="messages"),
+    path("api/users/", include("users.urls")),
     # API Documentation
     path("api/schema/", SpectacularAPIView.as_view(), name="schema"),
     path(

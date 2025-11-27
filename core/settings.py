@@ -47,9 +47,11 @@ INSTALLED_APPS = [
     "django.contrib.staticfiles",
     # Third-party apps
     "rest_framework",
+    "rest_framework.authtoken",
     "drf_spectacular",
     # Local apps
     "core.api",
+    "users",
 ]
 
 MIDDLEWARE = [
@@ -88,12 +90,12 @@ WSGI_APPLICATION = "core.wsgi.application"
 
 DATABASES = {
     "default": {
-        "ENGINE": os.environ.get("SQL_ENGINE", "django.db.backends.sqlite3"),
-        "NAME": os.environ.get("SQL_DATABASE", os.path.join(BASE_DIR, "db.sqlite3")),
-        "USER": os.environ.get("SQL_USER", "user"),
-        "PASSWORD": os.environ.get("SQL_PASSWORD", "password"),
-        "HOST": os.environ.get("SQL_HOST", "localhost"),
-        "PORT": os.environ.get("SQL_PORT", "5432"),
+        "ENGINE": get_env_variable("SQL_ENGINE"),
+        "NAME": get_env_variable("SQL_DATABASE"),
+        "USER": get_env_variable("SQL_USER"),
+        "PASSWORD": get_env_variable("SQL_PASSWORD"),
+        "HOST": get_env_variable("SQL_HOST"),
+        "PORT": get_env_variable("SQL_PORT"),
     }
 }
 
@@ -142,6 +144,9 @@ STATIC_URL = "static/"
 
 DEFAULT_AUTO_FIELD = "django.db.models.BigAutoField"
 
+AUTH_USER_MODEL = "users.User"
+
+
 
 # Django REST Framework
 REST_FRAMEWORK = {
@@ -150,6 +155,7 @@ REST_FRAMEWORK = {
     "PAGE_SIZE": 10,
     "DEFAULT_AUTHENTICATION_CLASSES": [
         "rest_framework.authentication.SessionAuthentication",
+        "rest_framework.authentication.TokenAuthentication",
     ],
     "DEFAULT_PERMISSION_CLASSES": [
         "rest_framework.permissions.IsAuthenticatedOrReadOnly",
