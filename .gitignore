@@ -2,8 +2,32 @@
 __pycache__
 db.sqlite3
 .DS_Store
+
+# Environment variables - NEVER commit these
 .env
+.env.local
+.env.*.local
+
+# Virtual environments
 .venv
 venv/
+env/
+
+# Static and media files
 static/
 media/
+
+# IDE
+.vscode/
+.idea/
+*.swp
+*.swo
+
+# Logs
+*.log
+logs/
+
+# Database
+*.db
+*.sqlite
+*.sqlite3

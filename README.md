@@ -1,6 +1,6 @@
 # Django Docker Boilerplate
 
-A production-ready boilerplate for Django applications using PostgreSQL, Docker, and Docker Compose. This setup includes development tools, linting, testing, and pre-commit hooks.
+A production-ready boilerplate for Django applications using PostgreSQL, Docker, and Docker Compose. This setup includes development tools, linting, testing, pre-commit hooks, API documentation, and structured logging.
 
 ## Features
 
@@ -12,6 +12,9 @@ A production-ready boilerplate for Django applications using PostgreSQL, Docker,
 - 📝 **Makefile** - Common commands simplified
 - 🔄 **Rename Script** - Easy project renaming
 - 🚀 **CI/CD Pipelines** - GitHub Actions for automated testing and Docker builds
+- 📚 **API Documentation** - Swagger/OpenAPI with drf-spectacular
+- 🔐 **Environment Security** - Secure environment variable management
+- 📊 **Structured Logging** - Comprehensive logging configuration
 
 ## Quick Start
 
@@ -125,6 +128,124 @@ This will:
 - Update all references in `manage.py`, `settings.py`, and `wsgi.py`
 - Prompt you to rebuild the containers
 
+## API Documentation
+
+This boilerplate includes Django REST Framework and drf-spectacular for automatic API documentation.
+
+### Accessing API Documentation
+
+Once the application is running, you can access:
+
+- **Swagger UI**: `http://localhost:8000/api/docs/`
+- **ReDoc**: `http://localhost:8000/api/redoc/`
+- **OpenAPI Schema**: `http://localhost:8000/api/schema/`
+
+### Example API Endpoints
+
+```bash
+# Health check
+curl http://localhost:8000/api/health/
+
+# Get messages
+curl http://localhost:8000/api/messages/
+
+# Create a message
+curl -X POST http://localhost:8000/api/messages/ \
+  -H "Content-Type: application/json" \
+  -d '{"message": "Hello, API!"}'
+```
+
+### Creating Your Own API Endpoints
+
+1. **Create serializers** in `core/api/serializers.py`
+2. **Create views** in `core/api/views.py`
+3. **Add URL patterns** in `core/urls.py`
+4. **Document with drf-spectacular** using `@extend_schema` decorator
+
+Example:
+
+```python
+from drf_spectacular.utils import extend_schema
+from rest_framework.views import APIView
+from rest_framework.response import Response
+
+class MyView(APIView):
+    @extend_schema(
+        summary="My Endpoint",
+        description="Description of what this endpoint does",
+        tags=["MyTag"],
+    )
+    def get(self, request):
+        return Response({"message": "Hello!"})
+```
+
+## Logging
+
+The boilerplate includes structured logging configuration.
+
+### Log Levels
+
+Set the log level using the `LOG_LEVEL` environment variable in `.env`:
+
+```bash
+LOG_LEVEL=INFO  # Options: DEBUG, INFO, WARNING, ERROR, CRITICAL
+```
+
+### Using Logging in Your Code
+
+```python
+import logging
+
+logger = logging.getLogger(__name__)
+
+def my_function():
+    logger.info("This is an info message")
+    logger.warning("This is a warning")
+    logger.error("This is an error")
+```
+
+### Log Files
+
+- Logs are written to `logs/django.log` in production
+- Console output in development
+- Automatic log rotation (10 MB max, 5 backups)
+
+### Viewing Logs
+
+```bash
+# View container logs
+docker-compose logs -f web
+
+# View log file
+tail -f logs/django.log
+```
+
+## Environment Variables
+
+Configure your application using the `.env` file.
+
+### Security Best Practices
+
+1. **Never commit `.env` files** - They are in `.gitignore`
+2. **Use `.env.template`** - Copy and fill in your values
+3. **Required variables** - The app will fail to start if `SECRET_KEY` is missing
+4. **Different environments** - Use different `.env` files for dev/staging/prod
+
+### Available Variables
+
+| Variable | Description | Default | Required |
+|----------|-------------|---------|----------|
+| `DEBUG` | Enable debug mode | `1` | No |
+| `SECRET_KEY` | Django secret key | - | **Yes** |
+| `DJANGO_ALLOWED_HOSTS` | Allowed hosts | `localhost 127.0.0.1 [::1]` | Yes |
+| `SQL_ENGINE` | Database engine | `django.db.backends.postgresql` | No |
+| `SQL_DATABASE` | Database name | `postgres` | No |
+| `SQL_USER` | Database user | `postgres` | No |
+| `SQL_PASSWORD` | Database password | `postgres` | No |
+| `SQL_HOST` | Database host | `db` | No |
+| `SQL_PORT` | Database port | `5432` | No |
+| `LOG_LEVEL` | Logging level | `INFO` | No |
+
 ## Development Workflow
 
 ### 1. Setting Up Pre-commit Hooks
@@ -167,22 +288,6 @@ docker-compose exec db pg_dump -U postgres postgres > backup.sql
 # Restore a database backup
 docker-compose exec -T db psql -U postgres postgres < backup.sql
 ```
-
-## Environment Variables
-
-Configure your application using the `.env` file:
-
-| Variable | Description | Default |
-|----------|-------------|---------|
-| `DEBUG` | Enable debug mode | `1` |
-| `SECRET_KEY` | Django secret key | `change_me_in_production` |
-| `DJANGO_ALLOWED_HOSTS` | Allowed hosts | `localhost 127.0.0.1 [::1]` |
-| `SQL_ENGINE` | Database engine | `django.db.backends.postgresql` |
-| `SQL_DATABASE` | Database name | `postgres` |
-| `SQL_USER` | Database user | `postgres` |
-| `SQL_PASSWORD` | Database password | `postgres` |
-| `SQL_HOST` | Database host | `db` |
-| `SQL_PORT` | Database port | `5432` |
 
 ## Production Deployment
 
